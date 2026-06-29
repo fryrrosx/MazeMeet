@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>for buencik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rose:#e8769b;
+    --rose-deep:#d65a83;
+    --blush:#fbe3ec;
+    --blush-2:#f7d3e0;
+    --cream:#fffafc;
+    --ink:#6b4452;
+    --ink-soft:#9c7281;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Quicksand',system-ui,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 20% -10%, #ffeef5 0%, transparent 60%),
+      radial-gradient(1000px 700px at 100% 10%, #fde6ef 0%, transparent 55%),
+      linear-gradient(170deg,#fdeef4 0%,#f9dbe8 100%);
+    overflow-x:hidden;
+  }
+
+  .floaties{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .floaty{position:absolute;opacity:.5;animation:floatUp linear infinite;}
+  @keyframes floatUp{0%{transform:translateY(108vh) rotate(0);opacity:0;}12%{opacity:.5;}88%{opacity:.5;}100%{transform:translateY(-12vh) rotate(200deg);opacity:0;}}
+  .heart{width:16px;height:16px;background:var(--rose);position:relative;border-radius:3px;transform:rotate(45deg);}
+  .heart::before,.heart::after{content:"";position:absolute;width:16px;height:16px;background:var(--rose);border-radius:50%;}
+  .heart::before{top:-8px;left:0;}.heart::after{left:-8px;top:0;}
+
+  .scene{position:relative;z-index:2;min-height:100vh;width:100%;display:none;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:56px 22px 130px;}
+  .scene.active{display:flex;animation:fadeIn .7s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+
+  .display{font-family:'Pacifico',cursive;color:var(--rose-deep);line-height:1.3;}
+  .h-hero{font-size:clamp(30px,6.5vw,58px);}
+  .sub{font-size:clamp(17px,3vw,24px);margin-top:22px;color:var(--ink-soft);font-weight:500;max-width:620px;}
+
+  .btn{margin-top:34px;border:none;cursor:pointer;font-family:'Quicksand',sans-serif;
+    background:var(--rose);color:#fff;font-weight:700;font-size:18px;letter-spacing:.3px;
+    padding:15px 44px;border-radius:40px;box-shadow:0 10px 24px rgba(214,90,131,.35);
+    transition:transform .15s ease,box-shadow .15s ease,background .15s ease;}
+  .btn:hover{transform:translateY(-3px);background:var(--rose-deep);box-shadow:0 14px 30px rgba(214,90,131,.45);}
+  .btn:active{transform:translateY(0);}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:all .8s ease;}
+  .reveal.show{opacity:1;transform:none;}
+  .note{font-size:13px;color:var(--ink-soft);margin-top:30px;opacity:.7;font-weight:500;}
+
+  .stage{position:relative;display:flex;flex-direction:column;align-items:center;}
+
+  /* soft glow behind boy instead of disc */
+  .glow{position:absolute;top:-10px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,200,222,.7) 0%,rgba(255,200,222,0) 70%);
+    filter:blur(4px);z-index:-1;animation:breathe 4s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{transform:scale(1);opacity:.8;}50%{transform:scale(1.12);opacity:1;}}
+
+  .char{width:210px;height:auto;}
+  .char-enter{animation:charIn 1s cubic-bezier(.2,1.1,.3,1) .3s both, idle 3.4s ease-in-out 1.3s infinite;}
+  @keyframes charIn{0%{transform:translateY(40px) scale(.4);opacity:0;}70%{transform:translateY(-6px) scale(1.04);opacity:1;}100%{transform:translateY(0) scale(1);opacity:1;}}
+  @keyframes idle{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-9px) rotate(1deg);}}
+
+  /* waving arm — pivots at shoulder */
+  .wave-arm{transform-box:fill-box;transform-origin:10% 10%;animation:wave 1s ease-in-out infinite;}
+  @keyframes wave{0%,100%{transform:rotate(-8deg);}50%{transform:rotate(20deg);}}
+
+  .pair{display:flex;align-items:flex-end;justify-content:center;gap:6px;}
+  .dog{width:120px;height:auto;align-self:flex-end;margin-bottom:6px;animation:dogIn 1s ease .9s both, dogHop 1.8s ease-in-out 2s infinite;}
+  @keyframes dogIn{from{transform:translateX(-20px) scale(.4);opacity:0;}to{transform:none;opacity:1;}}
+  @keyframes dogHop{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+
+  .bubble{position:relative;max-width:560px;margin:26px auto 0;background:#fff;border:2px solid var(--blush-2);
+    border-radius:22px;padding:20px 26px;font-size:clamp(17px,3vw,22px);color:var(--ink);font-weight:600;line-height:1.5;
+    box-shadow:0 14px 34px rgba(214,90,131,.16);animation:pop .5s ease 1.2s both;}
+  .bubble::before{content:"";position:absolute;top:-14px;left:54px;width:24px;height:24px;background:#fff;
+    border-left:2px solid var(--blush-2);border-top:2px solid var(--blush-2);transform:rotate(45deg);}
+  @keyframes pop{from{transform:scale(.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+  #reasonsScene{justify-content:flex-start;padding-top:0;}
+  .reasons-head{position:sticky;top:0;z-index:5;width:100%;padding:20px 12px 16px;
+    background:rgba(253,238,244,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--blush-2);}
+  .reasons-head h2{font-family:'Pacifico',cursive;color:var(--rose-deep);font-size:clamp(22px,4.4vw,34px);}
+  .reasons-head p{color:var(--ink-soft);font-size:14px;margin-top:6px;font-weight:500;}
+  .reasons-list{width:100%;max-width:600px;margin:28px auto;display:flex;flex-direction:column;gap:14px;}
+  .reason{display:flex;align-items:center;gap:18px;background:#fff;border-radius:18px;padding:16px 22px;text-align:left;
+    border:1px solid var(--blush-2);box-shadow:0 6px 18px rgba(214,90,131,.10);
+    opacity:0;transform:translateY(18px);transition:all .55s cubic-bezier(.2,.8,.3,1);}
+  .reason.in{opacity:1;transform:none;}
+  .reason .num{flex:none;width:42px;height:42px;border-radius:50%;background:var(--blush);color:var(--rose-deep);
+    font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .reason .txt{font-size:clamp(16px,3vw,20px);font-weight:600;color:var(--ink);}
+  .reason.final{border-color:var(--rose);background:linear-gradient(135deg,#fff,#fff1f6);}
+  .reason.final .num{background:var(--rose);color:#fff;}
+  .reason.final .txt{color:var(--rose-deep);font-weight:700;}
+
+  .moment{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;
+    background:rgba(249,219,232,.72);backdrop-filter:blur(10px);padding:34px 22px;text-align:center;}
+  .moment.active{display:flex;animation:fadeIn .55s ease;}
+
+  /* slow beautiful transition wash */
+  .transition{position:fixed;inset:0;z-index:48;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 45%,#ffffff 0%,#ffe3ef 45%,#f4b9d2 100%);
+    transition:opacity 1.1s ease;}
+  .transition.show{opacity:1;}
+
+  #flipScene{perspective:1600px;}
+  .flip-card{width:min(680px,92vw);background:var(--cream);border-radius:26px;border:1px solid var(--blush-2);
+    padding:46px 36px;box-shadow:0 26px 60px rgba(214,90,131,.25);transform-origin:left center;opacity:0;}
+  .flip-card.flip-anim{opacity:1;}
+  .flip-anim{animation:flip 1.9s cubic-bezier(.4,0,.2,1) both;}
+  @keyframes flip{0%{transform:rotateY(-92deg);opacity:0;}55%{opacity:1;}100%{transform:rotateY(0);opacity:1;}}
+  .flip-card h2{font-family:'Pacifico',cursive;color:var(--rose-deep);font-size:clamp(26px,5vw,40px);margin-bottom:6px;}
+  .flip-card .lead{color:var(--ink-soft);font-weight:600;font-size:18px;margin-bottom:24px;}
+  .flip-card p.body{font-size:clamp(16px,3.2vw,20px);line-height:1.8;color:var(--ink);font-weight:500;text-align:left;}
+  .flip-card p.body b{color:var(--rose-deep);font-weight:700;}
+  .sign{margin-top:28px;font-family:'Pacifico',cursive;font-size:24px;color:var(--rose-deep);text-align:right;}
+
+  .kitty-cross{position:fixed;top:44%;left:-190px;z-index:40;width:140px;display:none;}
+  .kitty-cross.run{display:block;animation:cross 3.4s ease-in-out forwards;}
+  @keyframes cross{0%{left:-190px;transform:translateY(-50%) rotate(0);}
+    50%{transform:translateY(-64%) rotate(-5deg);}100%{left:112vw;transform:translateY(-50%) rotate(0);}}
+
+  .audiobar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(160%);
+    z-index:60;width:min(440px,94vw);background:#fff;border:1px solid var(--blush-2);border-radius:50px;
+    padding:9px 16px 9px 9px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 34px rgba(214,90,131,.28);
+    transition:transform .5s cubic-bezier(.2,.8,.3,1);}
+  .audiobar.show{transform:translateX(-50%) translateY(0);}
+  .playbtn{flex:none;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;background:var(--rose);
+    color:#fff;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .12s;}
+  .playbtn:hover{background:var(--rose-deep);}.playbtn:active{transform:scale(.92);}
+  .playbtn svg{width:20px;height:20px;fill:#fff;}
+  .meta{flex:1;min-width:0;}
+  .meta .t{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meta .a{font-size:11px;color:var(--ink-soft);font-weight:500;}
+  .track{margin-top:6px;height:6px;border-radius:6px;background:var(--blush-2);cursor:pointer;position:relative;}
+  .track .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;background:var(--rose);}
+  .hint{font-size:10.5px;color:var(--rose-deep);margin-top:3px;font-weight:600;cursor:pointer;text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="floaties" id="floaties"></div>
+
+<!-- SCENE 1 -->
+<section class="scene active" id="introScene">
+  <h1 class="display h-hero">i guess you fed up from those websites haha</h1>
+  <p class="sub reveal" id="switchLine">lets switch to the main part?</p>
+  <button class="btn reveal" id="yesBtn">yes</button>
+  <p class="note">made just for you</p>
+</section>
+
+<!-- SCENE 2 -->
+<section class="scene" id="portalScene">
+  <div class="stage">
+    <div class="glow"></div>
+    <div id="boyHere"></div>
+    <div class="bubble" id="boyBubble">hey buencik — here are some reasons why i love you so much...</div>
+    <button class="btn reveal" id="startReasons" style="margin-top:26px;">let's go</button>
+  </div>
+</section>
+
+<!-- SCENE 3 -->
+<section class="scene" id="reasonsScene">
+  <div class="reasons-head">
+    <h2>100 reasons i love you</h2>
+    <p>scroll all the way down, smartie</p>
+  </div>
+  <div class="reasons-list" id="reasonsList"></div>
+</section>
+
+<!-- girl moment -->
+<div class="moment" id="girlMoment">
+  <div class="pair"><div id="girlHere"></div><div id="dogHere"></div></div>
+  <div class="bubble" style="animation-delay:.35s;">Kerim... but u r always doing the same mistakes, u get bored and angry after not seeing me.</div>
+  <button class="btn" id="girlContinue" style="margin-top:26px;">go on</button>
+</div>
+
+<!-- boy reply -->
+<div class="moment" id="boyMoment">
+  <div id="boy2Here"></div>
+  <div class="bubble" style="animation-delay:.35s;">yes I WAS — not anymore, smartie. here is reason <b>101</b>, why i love you the most...</div>
+  <button class="btn" id="boyContinue" style="margin-top:26px;">show me</button>
+</div>
+
+<div class="transition" id="trans"></div>
+<div class="kitty-cross" id="kittyCross"></div>
+
+<!-- SCENE 4 -->
+<section class="scene" id="flipScene">
+  <div class="flip-card" id="flipCard">
+    <h2>reason no. 101</h2>
+    <p class="lead">the one i love the most</p>
+    <p class="body">
+      Absolutely right — but please consider that old Kerim is gone, and the new one cares not about making you happy only now, but making it <b>always</b>: to make you feel special, happy, cared, loved, and like the most lucky girl in this universe.
+      <br><br>
+      The Kerim who is doing all of this is not trying to confuse you and later stop or get "bored or angry." I am the person who puts all my effort and truly my heart into all this — to make you feel <b>happy</b>.
+      <br><br>
+      As old Kerim said once, you deserve to be happy. Please know that your smile matters to me more than everything, because when you smile i want to cry. Right now i want to cry and i feel so many different feelings, and i think of every way to make you happy — <b>today, tomorrow, and always</b>.
+      <br><br>
+      hope you loved it.
+    </p>
+    <div class="sign">wholeheartedly from Kerim to Buencik</div>
+  </div>
+</section>
+
+<!-- audio -->
+<audio id="audio" src="song.mp3" loop preload="auto"></audio>
+<input type="file" id="filein" accept="audio/*" style="display:none">
+<div class="audiobar" id="audiobar">
+  <button class="playbtn" id="playbtn" aria-label="play/pause">
+    <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+  </button>
+  <div class="meta">
+    <div class="t">I Thought I Saw Your Face Today</div>
+    <div class="a">She &amp; Him</div>
+    <div class="track" id="track"><div class="fill" id="fill"></div></div>
+    <div class="hint" id="hint">no sound? click to choose your song file</div>
+  </div>
+</div>
+
+<script>
+/* ---------- characters ---------- */
+function boySVG(){
+  return `<svg class="char char-enter" viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="110" cy="270" rx="62" ry="9" fill="rgba(107,68,82,.14)"/>
+    <rect x="84" y="206" width="20" height="58" rx="10" fill="#5b6b8a"/>
+    <rect x="116" y="206" width="20" height="58" rx="10" fill="#5b6b8a"/>
+    <rect x="80" y="258" width="28" height="12" rx="6" fill="#3a4358"/>
+    <rect x="112" y="258" width="28" height="12" rx="6" fill="#3a4358"/>
+    <path d="M70 150 Q70 138 84 138 L136 138 Q150 138 150 150 L150 206 Q150 214 142 214 L78 214 Q70 214 70 206 Z" fill="#7fb2e8"/>
+    <rect x="60" y="150" width="18" height="56" rx="9" fill="#7fb2e8"/>
+    <circle cx="69" cy="208" r="10" fill="#ffe0c4"/>
+    <g class="wave-arm">
+      <rect x="138" y="118" width="18" height="58" rx="9" fill="#7fb2e8" transform="rotate(30 147 150)"/>
+      <circle cx="172" cy="110" r="11" fill="#ffe0c4"/>
+    </g>
+    <rect x="100" y="120" width="20" height="22" rx="8" fill="#f6cda9"/>
+    <circle cx="110" cy="92" r="44" fill="#ffe0c4"/>
+    <circle cx="68" cy="94" r="8" fill="#ffe0c4"/>
+    <circle cx="152" cy="94" r="8" fill="#ffe0c4"/>
+    <path d="M66 88 Q60 44 110 44 Q160 44 154 88 Q150 64 130 60 Q120 74 100 66 Q80 74 70 70 Q66 78 66 88Z" fill="#3c2a23"/>
+    <!-- glasses -->
+    <g stroke="#2f231d" stroke-width="3" fill="rgba(170,210,240,.25)">
+      <circle cx="93" cy="95" r="13"/>
+      <circle cx="127" cy="95" r="13"/>
+      <line x1="106" y1="95" x2="114" y2="95"/>
+      <line x1="80" y1="93" x2="68" y2="90"/>
+      <line x1="140" y1="93" x2="152" y2="90"/>
+    </g>
+    <ellipse cx="93" cy="95" rx="4.5" ry="6" fill="#3a2a22"/>
+    <ellipse cx="127" cy="95" rx="4.5" ry="6" fill="#3a2a22"/>
+    <circle cx="91.5" cy="93" r="1.5" fill="#fff"/>
+    <circle cx="125.5" cy="93" r="1.5" fill="#fff"/>
+    <circle cx="82" cy="110" r="7" fill="#f6a9c4" opacity=".6"/>
+    <circle cx="138" cy="110" r="7" fill="#f6a9c4" opacity=".6"/>
+    <path d="M98 114 Q110 124 122 114" stroke="#c8607e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+function girlSVG(){
+  return `<svg class="char char-enter" viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="110" cy="270" rx="60" ry="9" fill="rgba(107,68,82,.14)"/>
+    <rect x="86" y="210" width="18" height="54" rx="9" fill="#ffe0c4"/>
+    <rect x="116" y="210" width="18" height="54" rx="9" fill="#ffe0c4"/>
+    <rect x="82" y="258" width="26" height="12" rx="6" fill="#d65a83"/>
+    <rect x="112" y="258" width="26" height="12" rx="6" fill="#d65a83"/>
+    <path d="M58 96 Q54 178 80 198 L80 96Z" fill="#5a3620"/>
+    <path d="M162 96 Q166 178 140 198 L140 96Z" fill="#5a3620"/>
+    <path d="M74 150 Q74 138 88 138 L132 138 Q146 138 146 150 L156 214 L64 214 Z" fill="#f48fb6"/>
+    <rect x="58" y="150" width="17" height="54" rx="8" fill="#ffe0c4"/>
+    <rect x="145" y="150" width="17" height="54" rx="8" fill="#ffe0c4"/>
+    <rect x="100" y="120" width="20" height="22" rx="8" fill="#f6cda9"/>
+    <circle cx="110" cy="92" r="44" fill="#ffe0c4"/>
+    <circle cx="68" cy="94" r="8" fill="#ffe0c4"/>
+    <circle cx="152" cy="94" r="8" fill="#ffe0c4"/>
+    <path d="M64 90 Q58 42 110 42 Q162 42 156 90 Q150 60 122 58 Q116 72 110 60 Q104 72 98 58 Q70 60 64 90Z" fill="#5a3620"/>
+    <!-- bow on top -->
+    <g>
+      <path d="M110 40 L86 28 L88 52 Z" fill="#e8769b"/>
+      <path d="M110 40 L134 28 L132 52 Z" fill="#e8769b"/>
+      <path d="M110 40 L86 28 L88 52 Z" fill="#e8769b"/>
+      <circle cx="110" cy="40" r="8" fill="#d65a83"/>
+    </g>
+    <ellipse cx="94" cy="95" rx="5" ry="6.5" fill="#3a2a22"/>
+    <ellipse cx="126" cy="95" rx="5" ry="6.5" fill="#3a2a22"/>
+    <circle cx="92.5" cy="93" r="1.6" fill="#fff"/>
+    <circle cx="124.5" cy="93" r="1.6" fill="#fff"/>
+    <path d="M86 86 Q94 82 102 86" stroke="#5a3620" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M118 86 Q126 82 134 86" stroke="#5a3620" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="84" cy="109" r="7" fill="#f48fb6" opacity=".6"/>
+    <circle cx="136" cy="109" r="7" fill="#f48fb6" opacity=".6"/>
+    <path d="M100 113 Q110 120 120 113" stroke="#c8607e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+function dogSVG(){
+  return `<svg class="dog" viewBox="0 0 140 150" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="70" cy="140" rx="40" ry="6" fill="rgba(107,68,82,.12)"/>
+    <!-- legs -->
+    <rect x="48" y="112" width="14" height="24" rx="7" fill="#7d5436"/>
+    <rect x="78" y="112" width="14" height="24" rx="7" fill="#7d5436"/>
+    <!-- body with curls -->
+    <ellipse cx="70" cy="96" rx="40" ry="30" fill="#9b6a43"/>
+    <g fill="#9b6a43"><circle cx="40" cy="84" r="12"/><circle cx="54" cy="74" r="12"/><circle cx="70" cy="70" r="12"/><circle cx="86" cy="74" r="12"/><circle cx="100" cy="84" r="12"/><circle cx="104" cy="100" r="11"/><circle cx="36" cy="100" r="11"/></g>
+    <!-- head -->
+    <circle cx="70" cy="58" r="30" fill="#a5734b"/>
+    <g fill="#9b6a43"><circle cx="48" cy="44" r="11"/><circle cx="62" cy="36" r="11"/><circle cx="78" cy="36" r="11"/><circle cx="92" cy="44" r="11"/></g>
+    <!-- ears -->
+    <g fill="#7d5436"><circle cx="40" cy="64" r="13"/><circle cx="38" cy="78" r="11"/><circle cx="100" cy="64" r="13"/><circle cx="102" cy="78" r="11"/></g>
+    <!-- face -->
+    <ellipse cx="60" cy="58" rx="4.5" ry="6" fill="#2e211c"/>
+    <ellipse cx="80" cy="58" rx="4.5" ry="6" fill="#2e211c"/>
+    <circle cx="58.5" cy="56" r="1.4" fill="#fff"/>
+    <circle cx="78.5" cy="56" r="1.4" fill="#fff"/>
+    <ellipse cx="70" cy="70" rx="6" ry="4.5" fill="#3a2a22"/>
+    <path d="M70 74 Q70 80 64 81 M70 74 Q70 80 76 81" stroke="#3a2a22" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- little bow on ear -->
+    <g><path d="M40 50 l-10 -5 l1 11 Z" fill="#e8769b"/><path d="M40 50 l10 -5 l-1 11 Z" fill="#e8769b"/><circle cx="40" cy="50" r="3.4" fill="#d65a83"/></g>
+  </svg>`;
+}
+function kittySVG(){
+  return `<svg viewBox="0 0 170 150" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+    <path d="M30 54 L22 16 L64 40Z" fill="#fff" stroke="#f0a8c4" stroke-width="3"/>
+    <path d="M140 54 L148 16 L106 40Z" fill="#fff" stroke="#f0a8c4" stroke-width="3"/>
+    <ellipse cx="85" cy="82" rx="66" ry="52" fill="#fff" stroke="#f0a8c4" stroke-width="3"/>
+    <path d="M124 52 l26 -13 l0 30Z" fill="#e8769b"/>
+    <path d="M124 52 l24 13 l-2 -28Z" fill="#f29ab6"/>
+    <circle cx="126" cy="56" r="7" fill="#d65a83"/>
+    <ellipse cx="60" cy="82" rx="6" ry="9" fill="#3a2a22"/>
+    <ellipse cx="110" cy="82" rx="6" ry="9" fill="#3a2a22"/>
+    <ellipse cx="85" cy="96" rx="7" ry="5" fill="#ffcf5a"/>
+    <g stroke="#d9b6c4" stroke-width="2.5" stroke-linecap="round">
+      <line x1="8" y1="78" x2="42" y2="80"/><line x1="6" y1="92" x2="42" y2="90"/>
+      <line x1="162" y1="78" x2="128" y2="80"/><line x1="164" y1="92" x2="128" y2="90"/>
+    </g>
+  </svg>`;
+}
+
+/* floaties */
+(function(){
+  const wrap=document.getElementById('floaties');
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span');s.className='floaty';
+    const h=document.createElement('span');h.className='heart';
+    h.style.transform=`rotate(45deg) scale(${.5+Math.random()*.8})`;
+    s.appendChild(h);s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=(11+Math.random()*9)+'s';s.style.animationDelay=(-Math.random()*14)+'s';
+    wrap.appendChild(s);
+  }
+})();
+
+/* reasons */
+const reasons=["your smile","your laugh","your eyes","your personality","your comfort","your voice","your beauty","your jokes","your hair","your confidence","your energy","your creativity","your honesty","your intelligence","your worthiness","your support","your style","your words","your advice","your kindness","your mindset","your courage","your time","your patience","your stories","your ideas","your strength","your excitement","your craziness","your silliness (in a cute meaning)","your forgiveness","your talent","your understanding","your attitude","your compliments","your questions","your bravery","your height","your randomness","your vlogs","your greetings","your grace","your humbleness","your effort","your sorrow","your perspective","your reassurance","your skill","your trust","your loyalty","your faith","your help","your nicknames","your respectfulness","your goals","your hopes","your selflessness","your empathy","your success","your accountability","your playfulness","your responses","your sarcasm","your activeness","your memory","your joy","your care","your gratefulness","your existence","your concern","your eyelashes","your excellence","your beliefs","your emotions","your name","your genuine","your clean","your vibe","your photogenic","your “flaws”","your dedication","your interests","your openness","your mature","your bold","your affection","your promises","your funny","your actions","your unique","your childlike","your soul","your teasing","your cool","your gaming skills","your noises","your nose","your colors","your reliable","You because you are you"];
+const list=document.getElementById('reasonsList');
+reasons.forEach((r,i)=>{
+  const d=document.createElement('div');d.className='reason'+(i===99?' final':'');
+  d.innerHTML=`<div class="num">${i+1}</div><div class="txt">${r}</div>`;
+  if(i===99)d.id='reason100';list.appendChild(d);
+});
+const revObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.2});
+document.querySelectorAll('.reason').forEach(el=>revObs.observe(el));
+let girlTriggered=false;
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!girlTriggered){girlTriggered=true;setTimeout(()=>showMoment('girlMoment'),1300);}}),{threshold:.9}).observe(document.getElementById('reason100'));
+
+/* scenes */
+function go(id){document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function showMoment(id){document.getElementById(id).classList.add('active');}
+function hideMoment(id){document.getElementById(id).classList.remove('active');}
+document.getElementById('boyHere').innerHTML=boySVG();
+document.getElementById('girlHere').innerHTML=girlSVG();
+document.getElementById('dogHere').innerHTML=dogSVG();
+document.getElementById('boy2Here').innerHTML=boySVG();
+document.getElementById('kittyCross').innerHTML=kittySVG();
+
+/* audio with file-picker fallback */
+const audio=document.getElementById('audio'),playbtn=document.getElementById('playbtn'),
+playIcon=document.getElementById('playIcon'),pauseIcon=document.getElementById('pauseIcon'),
+fill=document.getElementById('fill'),track=document.getElementById('track'),
+hint=document.getElementById('hint'),filein=document.getElementById('filein');
+let audioReady=false;
+function setIcon(p){playIcon.style.display=p?'none':'block';pauseIcon.style.display=p?'block':'none';}
+audio.addEventListener('canplay',()=>{audioReady=true;hint.style.display='none';});
+audio.addEventListener('error',()=>{audioReady=false;});
+audio.addEventListener('play',()=>setIcon(true));
+audio.addEventListener('pause',()=>setIcon(false));
+audio.addEventListener('timeupdate',()=>{if(audio.duration)fill.style.width=(audio.currentTime/audio.duration*100)+'%';});
+function tryPlay(){audio.play().then(()=>setIcon(true)).catch(()=>{});}
+playbtn.addEventListener('click',()=>{
+  if(audioReady){audio.paused?tryPlay():audio.pause();}
+  else filein.click();
+});
+hint.addEventListener('click',()=>filein.click());
+filein.addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  audio.src=URL.createObjectURL(f);audioReady=true;hint.style.display='none';tryPlay();
+});
+track.addEventListener('click',e=>{if(!audio.duration)return;const r=track.getBoundingClientRect();audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration;});
+
+/* intro timing */
+setTimeout(()=>document.getElementById('switchLine').classList.add('show'),1900);
+setTimeout(()=>document.getElementById('yesBtn').classList.add('show'),3000);
+
+/* flow */
+document.getElementById('yesBtn').addEventListener('click',()=>{
+  document.getElementById('audiobar').classList.add('show');
+  tryPlay();
+  go('portalScene');
+  setTimeout(()=>document.getElementById('startReasons').classList.add('show'),2400);
+});
+document.getElementById('startReasons').addEventListener('click',()=>go('reasonsScene'));
+
+/* slow beautiful transition: girl -> boy */
+document.getElementById('girlContinue').addEventListener('click',()=>{
+  const t=document.getElementById('trans');
+  t.classList.add('show');
+  setTimeout(()=>{hideMoment('girlMoment');showMoment('boyMoment');},1150);
+  setTimeout(()=>t.classList.remove('show'),1450);
+});
+
+/* boy -> reason 101 with slow visible kitty + slow flip */
+document.getElementById('boyContinue').addEventListener('click',()=>{
+  const t=document.getElementById('trans');
+  t.classList.add('show');
+  setTimeout(()=>{
+    hideMoment('boyMoment');
+    const k=document.getElementById('kittyCross');k.classList.remove('run');void k.offsetWidth;k.classList.add('run');
+    go('flipScene');
+    const card=document.getElementById('flipCard');
+    card.classList.remove('flip-anim');void card.offsetWidth;
+    t.classList.remove('show');
+    setTimeout(()=>card.classList.add('flip-anim'),700);
+    setTimeout(()=>k.classList.remove('run'),3600);
+  },1150);
+});
+</script>
+</body>
+</html>
